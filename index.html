@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8반 감사 일기장</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', 'Noto Serif KR', serif;
+            background-color: #faf7f2; /* 따뜻한 크림톤 아이보리 배경 */
+            color: #433f38;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px; /* 한 화면에 많이 보이도록 넓은 화면 구성 */
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        button {
+            font-family: inherit;
+            background-color: #f3ede2;
+            color: #5c5446;
+            border: 1px solid #dcd1be;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #ebdcc5;
+            border-color: #cbb493;
+        }
+
+        /* 1. 아날로그 북커버 섹션 */
+        #book-cover {
+            display: block;
+            text-align: center;
+            padding: 150px 40px;
+            background-color: #fdfbf7;
+            border: 1px solid #e1d7c6;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(165, 142, 106, 0.1);
+            margin-top: 60px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #book-cover h1 {
+            font-size: 32px;
+            font-weight: 400;
+            color: #2c2924;
+            margin-bottom: 12px;
+        }
+
+        #book-cover p {
+            font-size: 16px;
+            color: #8a7e6e;
+            margin-bottom: 40px;
+        }
+
+        /* 2. 메인 일기장 본문 */
+        #main-diary {
+            display: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 1px solid #e8e0d2;
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 20px;
+            color: #2c2924;
+        }
+
+        .month-tabs {
+            display: inline-flex;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #dcd1be;
+        }
+
+        .month-tab {
+            padding: 8px 24px;
+            background-color: #fdfbf7;
+            color: #7d7261;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-right: 1px solid #dcd1be;
+        }
+
+        .month-tab:last-child {
+            border-right: none;
+        }
+
+        .month-tab.active {
+            background-color: #5c5446;
+            color: #ffffff;
+            border-color: #5c5446;
+            font-weight: bold;
+        }
+
+        /* 3. 격자형(Grid) 일기장 배치 */
+        .diary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            align-items: start;
+        }
+
+        .diary-page {
+            background-color: #fdfbf7;
+            border: 1px solid #e8e0d2;
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            position: relative;
+        }
+
+        /* 미니북 제본선 효과 */
+        .diary-page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 18px;
+            width: 1px;
+            height: 100%;
+            border-left: 1px double #e8cfb0;
+        }
+
+        .diary-page-header {
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0e6d6;
+            padding-left: 15px;
+        }
+
+        .diary-page-header h2 {
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0;
+            color: #4a4236;
+        }
+
+        .gratitude-list {
+            padding-left: 15px;
+            margin: 0 0 15px 0;
+        }
+
+        /* 일기장 느낌의 실제 입력창(Input) 스타일 */
+        .gratitude-row {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px dashed #e8e0d2;
+            padding: 4px 0;
+        }
+
+        .gratitude-row span {
+            color: #bfa37a;
+            margin-right: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .gratitude-row input {
+            flex: 1;
+            font-family: inherit;
+            border: none;
+            background: transparent;
+            color: #554e43;
+            font-size: 14px;
+            padding: 4px 0;
+            outline: none;
+        }
+
+        .gratitude-row input:focus {
+            background-color: #f7f3eb;
+        }
+
+        /* 4. 내가 달아주는 피드백/댓글창 스타일 */
+        .comment-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0e6d6;
+            padding-left: 15px;
+        }
+
+        .comment-section h3 {
+            font-size: 13px;
+            color: #8a7e6e;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .comment-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 12px 0;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .comment-item {
+            font-size: 13px;
+            background-color: #f7f3eb;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            color: #5c5446;
+            border-left: 3px solid #bfa37a;
+        }
+
+        .comment-item .author {
+            font-weight: bold;
+            color: #8a7e6e;
+            margin-right: 6px;
+            font-size: 11px;
+        }
+
+        .comment-form {
+            display: flex;
+            width: 100%;
+            gap: 6px;
+        }
+
+        .comment-form input {
+            flex: 1;
+            font-family: inherit;
+            padding: 6px 10px;
+            border: 1px solid #dcd1be;
+            background-color: #faf7f2;
+            border-radius: 4px;
+            color: #433f38;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .comment-form input:focus {
+            border-color: #a58e6a;
+            background-color: #ffffff;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- [1] 북커버 -->
+        <div id="book-cover">
+            <h1>우리 반 감사 일기장</h1>
+            <p>일상 속 감사한 마음들을 기록하고 보관합니다</p>
+            <button onclick="openDiary()">일기장 펼치기</button>
+        </div>
+
+        <!-- [2] 메인 일기장 본문 -->
+        <div id="main-diary">
+            <header>
+                <h1>감사 일기장</h1>
+                <div class="month-tabs">
+                    <div class="month-tab active" id="tab-7" onclick="switchMonth(7)">7월</div>
+                    <div class="month-tab" id="tab-8" onclick="switchMonth(8)">8월</div>
+                    <div class="month-tab" id="tab-9" onclick="switchMonth(9)">9월</div>
+                    <div class="month-tab" id="tab-10" onclick="switchMonth(10)">10월</div>
+                </div>
+            </header>
+
+            <!-- 학생별 일기가 격자형으로 배치되는 공간 -->
+            <main id="diary-pages-container" class="diary-grid">
+                <!-- JS로 1~25번 생성 -->
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let diaryData = {};
+        const months = [7, 8, 9, 10];
+        
+        // 1. 저장된 데이터가 있는지 확인하고, 없으면 공백 데이터로 초기화하는 함수
+        function initData() {
+            const savedData = localStorage.getItem('classDiaryData');
+            if (savedData) {
+                diaryData = JSON.parse(savedData);
+            } else {
+                months.forEach(m => {
+                    diaryData[m] = {};
+                    for (let i = 1; i <= 25; i++) {
+                        diaryData[m][i] = {
+                            items: ["", "", ""], 
+                            comments: []
+                        };
+                    }
+                });
+                saveToLocalStorage();
+            }
+        }
+
+        // 2. 브라우저 저장소(LocalStorage)에 현재 데이터를 저장하는 함수
+        function saveToLocalStorage() {
+            localStorage.setItem('classDiaryData', JSON.stringify(diaryData));
+        }
+
+        let currentMonth = 7;
+
+        function openDiary() {
+            document.getElementById('book-cover').classList.add('hidden');
+            document.getElementById('main-diary').style.display = 'block';
+            renderPages();
+        }
+
+        function switchMonth(month) {
+            currentMonth = month;
+            months.forEach(m => {
+                document.getElementById(`tab-${m}`).classList.remove('active');
+            });
+            document.getElementById(`tab-${month}`).classList.add('active');
+            renderPages();
+        }
+
+        // 일기장 속지 렌더링
+        function renderPages() {
+            const container = document.getElementById('diary-pages-container');
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 25; i++) {
+                const student = diaryData[currentMonth][i];
+                
+                let commentsHTML = '';
+                student.comments.forEach(c => {
+                    commentsHTML += `
+                        <li class="comment-item">
+                            <span class="author">코멘트</span> ${c.text}
+                        </li>
+                    `;
+                });
+
+                pageHTML = `
+                    <div class="diary-page">
+                        <div class="diary-page-header">
+                            <h2>${i}번 학생의 기록</h2>
+                        </div>
+                        <div class="gratitude-list">
+                            <div class="gratitude-row">
+                                <span>1.</span> 
+                                <input type="text" value="${student.items[0] || ''}" placeholder="감사한 일을 입력하세요" onchange="updateLiveText(${i}, 0, this.value)">
+                            </div>
+                            <div class="gratitude-row">
+                                <span>2.</span> 
+                                <input type="text" value="${student.items[1] || ''}" placeholder="감사한 일을 입력하세요" onchange="updateLiveText(${i}, 1, this.value)">
+                            </div>
+                            <div class="gratitude-row">
+                                <span>3.</span> 
+                                <input type="text" value="${student.items[2] || ''}" placeholder="감사한 일을 입력하세요" onchange="updateLiveText(${i}, 2, this.value)">
+                            </div>
+                        </div>
+                        
+                        <div class="comment-section">
+                            <h3>남겨진 코멘트</h3>
+                            <ul class="comment-list" id="comment-list-${i}">
+                                ${commentsHTML || '<li class="comment-item" style="background:none; border:none; padding:0; color:#bbb; font-style:italic;">아직 남겨진 코멘트가 없습니다.</li>'}
+                            </ul>
+                            <div class="comment-form">
+                                <input type="text" id="input-${i}" placeholder="코멘트를 입력한 뒤 엔터를 누르세요..." onkeydown="if(event.key==='Enter') submitComment(${i})">
+                                <button onclick="submitComment(${i})">등록</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', pageHTML);
+            }
+        }
+
+        // 입력 내용 실시간 반영 및 자동 저장
+        function updateLiveText(studentId, index, value) {
+            diaryData[currentMonth][studentId].items[index] = value;
+            saveToLocalStorage(); // 글자 쓰거나 고칠 때마다 즉시 자동 저장!
+        }
+
+        // 코멘트 등록 및 자동 저장
+        function submitComment(studentId) {
+            const inputElement = document.getElementById(`input-${studentId}`);
+            const text = inputElement.value.trim();
+            if (!text) return;
+
+            diaryData[currentMonth][studentId].comments.push({
+                text: text
+            });
+
+            inputElement.value = '';
+            saveToLocalStorage(); // 코멘트 추가될 때도 즉시 자동 저장!
+            renderPages();
+        }
+
+        // 페이지가 켜질 때 저장소 데이터 불러오기 작동
+        initData();
+    </script>
+</body>
+</html>
